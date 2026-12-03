@@ -93,7 +93,7 @@
           "small": "raw lead rows sent to an LLM"
         }
       ],
-      "spec": "<b>Contract:</b> adapters in, aggregates out. Swap a source or a destination and nothing else changes.",
+      "spec": "<b>Contract:</b> adapters in, aggregates out. Swap either end; nothing else changes.",
       "groups": [
         {
           "label": "Built in",
