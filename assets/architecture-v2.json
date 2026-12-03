@@ -96,15 +96,10 @@
       "spec": "<b>Contract:</b> adapters in, aggregates out. Swap either end; nothing else changes.",
       "groups": [
         {
-          "label": "Built in",
+          "label": "Slack + Sheets built in · others next",
           "items": [
             "slack",
-            "googlesheets"
-          ]
-        },
-        {
-          "label": "Next, via webhook",
-          "items": [
+            "googlesheets",
             "notion",
             "linear",
             "jira"
