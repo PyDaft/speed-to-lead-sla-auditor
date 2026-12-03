@@ -1,0 +1,818 @@
+{
+  "tool": "speed-to-lead-sla-auditor",
+  "version": "0.1.0",
+  "as_of": "2026-12-01T09:30:00+05:30",
+  "config": {
+    "timezone": "Asia/Kolkata",
+    "business_hours": {
+      "start": "09:30",
+      "end": "18:30"
+    },
+    "workdays": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri"
+    ],
+    "holidays": [
+      "2026-11-24"
+    ],
+    "sla_minutes": {
+      "default": 60,
+      "demo_request": 15,
+      "contact_sales": 30,
+      "free_trial": 60,
+      "webinar": 240,
+      "content_download": 480
+    }
+  },
+  "rows_read": 400,
+  "leads_analysed": 396,
+  "data_quality": {
+    "missing_owner": {
+      "count": 6,
+      "lead_ids": [
+        "L-10062",
+        "L-10076",
+        "L-10230",
+        "L-10318",
+        "L-10347",
+        "L-10388"
+      ]
+    },
+    "missing_routed_at": {
+      "count": 20,
+      "lead_ids": [
+        "L-10022",
+        "L-10035",
+        "L-10041",
+        "L-10045",
+        "L-10065",
+        "L-10076",
+        "L-10086",
+        "L-10089",
+        "L-10099",
+        "L-10104",
+        "L-10109",
+        "L-10133",
+        "L-10164",
+        "L-10199",
+        "L-10217",
+        "L-10223",
+        "L-10305",
+        "L-10322",
+        "L-10350",
+        "L-10373"
+      ]
+    },
+    "touch_before_created": {
+      "count": 2,
+      "lead_ids": [
+        "L-10018",
+        "L-10258"
+      ]
+    },
+    "unparseable_timestamp": {
+      "count": 2,
+      "lead_ids": [
+        "L-10265",
+        "L-10293"
+      ]
+    }
+  },
+  "overall": {
+    "leads": 396,
+    "touched": 382,
+    "untouched": 14,
+    "untouched_overdue": 14,
+    "sla_minutes": null,
+    "business_minutes": {
+      "n": 382,
+      "p50": 23.0,
+      "p90": 328.6,
+      "p99": 540.0
+    },
+    "calendar_hours": {
+      "n": 382,
+      "p50": 2.5,
+      "p90": 33.2,
+      "p99": 68.8
+    },
+    "breaches": 110,
+    "breach_rate": 31.3,
+    "routing_lag": {
+      "n": 364,
+      "p50": 2.4,
+      "p90": 225.5,
+      "p99": 369.0
+    },
+    "rep_lag": {
+      "n": 364,
+      "p50": 15.4,
+      "p90": 145.2,
+      "p99": 537.0
+    },
+    "after_hours_share": 34.1,
+    "diagnosis": "routing lag dominates (fix assignment rules, queues or batch imports)"
+  },
+  "by_source": {
+    "contact_sales": {
+      "leads": 65,
+      "touched": 62,
+      "untouched": 3,
+      "untouched_overdue": 3,
+      "sla_minutes": 30.0,
+      "business_minutes": {
+        "n": 62,
+        "p50": 11.4,
+        "p90": 38.1,
+        "p99": 139.7
+      },
+      "calendar_hours": {
+        "n": 62,
+        "p50": 0.4,
+        "p90": 15.1,
+        "p99": 51.1
+      },
+      "breaches": 8,
+      "breach_rate": 16.9,
+      "routing_lag": {
+        "n": 60,
+        "p50": 2.1,
+        "p90": 3.7,
+        "p99": 3.9
+      },
+      "rep_lag": {
+        "n": 60,
+        "p50": 10.4,
+        "p90": 37.3,
+        "p99": 137.1
+      },
+      "after_hours_share": 32.3,
+      "diagnosis": "rep lag dominates (fix alerts, coverage or rep capacity)"
+    },
+    "content_download": {
+      "leads": 42,
+      "touched": 42,
+      "untouched": 0,
+      "untouched_overdue": 0,
+      "sla_minutes": 480.0,
+      "business_minutes": {
+        "n": 42,
+        "p50": 184.5,
+        "p90": 540.0,
+        "p99": 540.0
+      },
+      "calendar_hours": {
+        "n": 42,
+        "p50": 13.8,
+        "p90": 43.7,
+        "p99": 79.1
+      },
+      "breaches": 7,
+      "breach_rate": 16.7,
+      "routing_lag": {
+        "n": 41,
+        "p50": 2.2,
+        "p90": 3.8,
+        "p99": 3.9
+      },
+      "rep_lag": {
+        "n": 41,
+        "p50": 201.4,
+        "p90": 536.9,
+        "p99": 538.9
+      },
+      "after_hours_share": 42.9,
+      "diagnosis": "rep lag dominates (fix alerts, coverage or rep capacity)"
+    },
+    "demo_request": {
+      "leads": 103,
+      "touched": 98,
+      "untouched": 5,
+      "untouched_overdue": 5,
+      "sla_minutes": 15.0,
+      "business_minutes": {
+        "n": 98,
+        "p50": 9.0,
+        "p90": 29.8,
+        "p99": 47.1
+      },
+      "calendar_hours": {
+        "n": 98,
+        "p50": 0.3,
+        "p90": 15.8,
+        "p99": 52.9
+      },
+      "breaches": 28,
+      "breach_rate": 32.0,
+      "routing_lag": {
+        "n": 94,
+        "p50": 2.0,
+        "p90": 3.4,
+        "p99": 3.8
+      },
+      "rep_lag": {
+        "n": 94,
+        "p50": 7.1,
+        "p90": 25.7,
+        "p99": 46.9
+      },
+      "after_hours_share": 29.1,
+      "diagnosis": "rep lag dominates (fix alerts, coverage or rep capacity)"
+    },
+    "free_trial": {
+      "leads": 123,
+      "touched": 118,
+      "untouched": 5,
+      "untouched_overdue": 5,
+      "sla_minutes": 60.0,
+      "business_minutes": {
+        "n": 118,
+        "p50": 25.1,
+        "p90": 102.8,
+        "p99": 348.1
+      },
+      "calendar_hours": {
+        "n": 118,
+        "p50": 1.4,
+        "p90": 38.8,
+        "p99": 60.0
+      },
+      "breaches": 27,
+      "breach_rate": 26.0,
+      "routing_lag": {
+        "n": 110,
+        "p50": 1.8,
+        "p90": 3.5,
+        "p99": 3.9
+      },
+      "rep_lag": {
+        "n": 110,
+        "p50": 21.1,
+        "p90": 103.5,
+        "p99": 346.1
+      },
+      "after_hours_share": 39.0,
+      "diagnosis": "rep lag dominates (fix alerts, coverage or rep capacity)"
+    },
+    "webinar": {
+      "leads": 63,
+      "touched": 62,
+      "untouched": 1,
+      "untouched_overdue": 1,
+      "sla_minutes": 240.0,
+      "business_minutes": {
+        "n": 62,
+        "p50": 280.7,
+        "p90": 405.5,
+        "p99": 491.5
+      },
+      "calendar_hours": {
+        "n": 62,
+        "p50": 15.1,
+        "p90": 25.9,
+        "p99": 69.7
+      },
+      "breaches": 40,
+      "breach_rate": 65.1,
+      "routing_lag": {
+        "n": 59,
+        "p50": 247.0,
+        "p90": 364.2,
+        "p99": 388.5
+      },
+      "rep_lag": {
+        "n": 59,
+        "p50": 17.7,
+        "p90": 96.8,
+        "p99": 200.5
+      },
+      "after_hours_share": 28.6,
+      "diagnosis": "routing lag dominates (fix assignment rules, queues or batch imports)"
+    }
+  },
+  "by_owner": {
+    "Ananya": {
+      "leads": 66,
+      "touched": 63,
+      "untouched": 3,
+      "untouched_overdue": 3,
+      "sla_minutes": null,
+      "business_minutes": {
+        "n": 63,
+        "p50": 30.8,
+        "p90": 301.7,
+        "p99": 427.7
+      },
+      "calendar_hours": {
+        "n": 63,
+        "p50": 2.5,
+        "p90": 30.6,
+        "p99": 50.9
+      },
+      "breaches": 18,
+      "breach_rate": 31.8,
+      "routing_lag": {
+        "n": 61,
+        "p50": 2.9,
+        "p90": 216.0,
+        "p99": 340.2
+      },
+      "rep_lag": {
+        "n": 61,
+        "p50": 18.0,
+        "p90": 80.3,
+        "p99": 385.6
+      },
+      "after_hours_share": 34.8,
+      "diagnosis": "routing lag dominates (fix assignment rules, queues or batch imports)"
+    },
+    "Farah": {
+      "leads": 59,
+      "touched": 55,
+      "untouched": 4,
+      "untouched_overdue": 4,
+      "sla_minutes": null,
+      "business_minutes": {
+        "n": 55,
+        "p50": 14.1,
+        "p90": 314.7,
+        "p99": 426.6
+      },
+      "calendar_hours": {
+        "n": 55,
+        "p50": 6.8,
+        "p90": 40.3,
+        "p99": 64.1
+      },
+      "breaches": 8,
+      "breach_rate": 20.3,
+      "routing_lag": {
+        "n": 52,
+        "p50": 2.9,
+        "p90": 231.5,
+        "p99": 375.9
+      },
+      "rep_lag": {
+        "n": 52,
+        "p50": 8.2,
+        "p90": 47.3,
+        "p99": 349.4
+      },
+      "after_hours_share": 44.1,
+      "diagnosis": "routing lag dominates (fix assignment rules, queues or batch imports)"
+    },
+    "Karan": {
+      "leads": 70,
+      "touched": 68,
+      "untouched": 2,
+      "untouched_overdue": 2,
+      "sla_minutes": null,
+      "business_minutes": {
+        "n": 68,
+        "p50": 96.3,
+        "p90": 472.7,
+        "p99": 540.0
+      },
+      "calendar_hours": {
+        "n": 68,
+        "p50": 10.6,
+        "p90": 37.7,
+        "p99": 71.0
+      },
+      "breaches": 47,
+      "breach_rate": 70.0,
+      "routing_lag": {
+        "n": 66,
+        "p50": 2.8,
+        "p90": 264.0,
+        "p99": 371.8
+      },
+      "rep_lag": {
+        "n": 66,
+        "p50": 64.0,
+        "p90": 337.2,
+        "p99": 538.8
+      },
+      "after_hours_share": 34.3,
+      "diagnosis": "rep lag dominates (fix alerts, coverage or rep capacity)"
+    },
+    "Meera": {
+      "leads": 52,
+      "touched": 48,
+      "untouched": 4,
+      "untouched_overdue": 4,
+      "sla_minutes": null,
+      "business_minutes": {
+        "n": 48,
+        "p50": 16.1,
+        "p90": 240.1,
+        "p99": 361.3
+      },
+      "calendar_hours": {
+        "n": 48,
+        "p50": 1.1,
+        "p90": 32.4,
+        "p99": 52.6
+      },
+      "breaches": 7,
+      "breach_rate": 21.2,
+      "routing_lag": {
+        "n": 46,
+        "p50": 2.2,
+        "p90": 3.8,
+        "p99": 359.5
+      },
+      "rep_lag": {
+        "n": 46,
+        "p50": 11.8,
+        "p90": 34.0,
+        "p99": 259.7
+      },
+      "after_hours_share": 34.6,
+      "diagnosis": "rep lag dominates (fix alerts, coverage or rep capacity)"
+    },
+    "Rohit": {
+      "leads": 77,
+      "touched": 77,
+      "untouched": 0,
+      "untouched_overdue": 0,
+      "sla_minutes": null,
+      "business_minutes": {
+        "n": 77,
+        "p50": 18.7,
+        "p90": 206.8,
+        "p99": 413.3
+      },
+      "calendar_hours": {
+        "n": 77,
+        "p50": 0.4,
+        "p90": 19.4,
+        "p99": 61.1
+      },
+      "breaches": 10,
+      "breach_rate": 13.0,
+      "routing_lag": {
+        "n": 73,
+        "p50": 2.3,
+        "p90": 15.2,
+        "p99": 297.3
+      },
+      "rep_lag": {
+        "n": 73,
+        "p50": 14.4,
+        "p90": 50.3,
+        "p99": 413.8
+      },
+      "after_hours_share": 22.1,
+      "diagnosis": "rep lag dominates (fix alerts, coverage or rep capacity)"
+    },
+    "Vikram": {
+      "leads": 66,
+      "touched": 65,
+      "untouched": 1,
+      "untouched_overdue": 1,
+      "sla_minutes": null,
+      "business_minutes": {
+        "n": 65,
+        "p50": 20.5,
+        "p90": 266.3,
+        "p99": 540.0
+      },
+      "calendar_hours": {
+        "n": 65,
+        "p50": 2.1,
+        "p90": 37.9,
+        "p99": 68.7
+      },
+      "breaches": 20,
+      "breach_rate": 31.8,
+      "routing_lag": {
+        "n": 61,
+        "p50": 1.9,
+        "p90": 222.0,
+        "p99": 355.4
+      },
+      "rep_lag": {
+        "n": 61,
+        "p50": 11.0,
+        "p90": 74.4,
+        "p99": 536.5
+      },
+      "after_hours_share": 36.4,
+      "diagnosis": "routing lag dominates (fix assignment rules, queues or batch imports)"
+    },
+    "unassigned": {
+      "leads": 6,
+      "touched": 6,
+      "untouched": 0,
+      "untouched_overdue": 0,
+      "sla_minutes": null,
+      "business_minutes": {
+        "n": 6,
+        "p50": 12.3,
+        "p90": 236.1,
+        "p99": 427.0
+      },
+      "calendar_hours": {
+        "n": 6,
+        "p50": 7.5,
+        "p90": 13.5,
+        "p99": 17.9
+      },
+      "breaches": 0,
+      "breach_rate": 0.0,
+      "routing_lag": {
+        "n": 5,
+        "p50": 2.0,
+        "p90": 3.5,
+        "p99": 3.7
+      },
+      "rep_lag": {
+        "n": 5,
+        "p50": 6.2,
+        "p90": 272.9,
+        "p99": 427.3
+      },
+      "after_hours_share": 50.0,
+      "diagnosis": "rep lag dominates (fix alerts, coverage or rep capacity)"
+    }
+  },
+  "by_segment": {
+    "enterprise": {
+      "leads": 116,
+      "touched": 111,
+      "untouched": 5,
+      "untouched_overdue": 5,
+      "sla_minutes": null,
+      "business_minutes": {
+        "n": 111,
+        "p50": 19.7,
+        "p90": 330.0,
+        "p99": 536.6
+      },
+      "calendar_hours": {
+        "n": 111,
+        "p50": 0.8,
+        "p90": 37.4,
+        "p99": 63.6
+      },
+      "breaches": 23,
+      "breach_rate": 24.1,
+      "routing_lag": {
+        "n": 105,
+        "p50": 2.4,
+        "p90": 226.8,
+        "p99": 369.0
+      },
+      "rep_lag": {
+        "n": 105,
+        "p50": 13.0,
+        "p90": 99.5,
+        "p99": 533.0
+      },
+      "after_hours_share": 28.4,
+      "diagnosis": "routing lag dominates (fix assignment rules, queues or batch imports)"
+    },
+    "mid_market": {
+      "leads": 170,
+      "touched": 165,
+      "untouched": 5,
+      "untouched_overdue": 5,
+      "sla_minutes": null,
+      "business_minutes": {
+        "n": 165,
+        "p50": 25.4,
+        "p90": 345.4,
+        "p99": 540.0
+      },
+      "calendar_hours": {
+        "n": 165,
+        "p50": 3.6,
+        "p90": 34.6,
+        "p99": 69.6
+      },
+      "breaches": 58,
+      "breach_rate": 37.1,
+      "routing_lag": {
+        "n": 157,
+        "p50": 2.7,
+        "p90": 227.0,
+        "p99": 345.6
+      },
+      "rep_lag": {
+        "n": 157,
+        "p50": 17.6,
+        "p90": 170.8,
+        "p99": 536.5
+      },
+      "after_hours_share": 36.5,
+      "diagnosis": "routing lag dominates (fix assignment rules, queues or batch imports)"
+    },
+    "smb": {
+      "leads": 110,
+      "touched": 106,
+      "untouched": 4,
+      "untouched_overdue": 4,
+      "sla_minutes": null,
+      "business_minutes": {
+        "n": 106,
+        "p50": 22.2,
+        "p90": 277.0,
+        "p99": 480.4
+      },
+      "calendar_hours": {
+        "n": 106,
+        "p50": 3.8,
+        "p90": 26.4,
+        "p99": 60.1
+      },
+      "breaches": 29,
+      "breach_rate": 30.0,
+      "routing_lag": {
+        "n": 102,
+        "p50": 2.1,
+        "p90": 213.3,
+        "p99": 365.0
+      },
+      "rep_lag": {
+        "n": 102,
+        "p50": 14.7,
+        "p90": 94.1,
+        "p99": 443.2
+      },
+      "after_hours_share": 36.4,
+      "diagnosis": "routing lag dominates (fix assignment rules, queues or batch imports)"
+    }
+  },
+  "slowest_leads": [
+    {
+      "lead_id": "L-10132",
+      "source": "content_download",
+      "owner": "Karan",
+      "business_minutes": 540.0,
+      "calendar_hours": 37.8,
+      "sla_minutes": 480.0
+    },
+    {
+      "lead_id": "L-10254",
+      "source": "content_download",
+      "owner": "Karan",
+      "business_minutes": 540.0,
+      "calendar_hours": 71.6,
+      "sla_minutes": 480.0
+    },
+    {
+      "lead_id": "L-10330",
+      "source": "content_download",
+      "owner": "Vikram",
+      "business_minutes": 540.0,
+      "calendar_hours": 28.5,
+      "sla_minutes": 480.0
+    },
+    {
+      "lead_id": "L-10343",
+      "source": "content_download",
+      "owner": "Karan",
+      "business_minutes": 540.0,
+      "calendar_hours": 38.0,
+      "sla_minutes": 480.0
+    },
+    {
+      "lead_id": "L-10384",
+      "source": "content_download",
+      "owner": "Vikram",
+      "business_minutes": 540.0,
+      "calendar_hours": 84.3,
+      "sla_minutes": 480.0
+    },
+    {
+      "lead_id": "L-10397",
+      "source": "content_download",
+      "owner": "Karan",
+      "business_minutes": 540.0,
+      "calendar_hours": 38.9,
+      "sla_minutes": 480.0
+    },
+    {
+      "lead_id": "L-10327",
+      "source": "webinar",
+      "owner": "Karan",
+      "business_minutes": 506.2,
+      "calendar_hours": 10.7,
+      "sla_minutes": 240.0
+    },
+    {
+      "lead_id": "L-10369",
+      "source": "content_download",
+      "owner": "Ananya",
+      "business_minutes": 500.0,
+      "calendar_hours": 19.2,
+      "sla_minutes": 480.0
+    },
+    {
+      "lead_id": "L-10267",
+      "source": "webinar",
+      "owner": "Karan",
+      "business_minutes": 482.1,
+      "calendar_hours": 16.6,
+      "sla_minutes": 240.0
+    },
+    {
+      "lead_id": "L-10161",
+      "source": "webinar",
+      "owner": "Karan",
+      "business_minutes": 476.6,
+      "calendar_hours": 22.9,
+      "sla_minutes": 240.0
+    }
+  ],
+  "untouched_overdue": [
+    {
+      "lead_id": "L-10284",
+      "source": "demo_request",
+      "owner": "Karan",
+      "created_at": "2026-11-05T16:36:00+05:30"
+    },
+    {
+      "lead_id": "L-10121",
+      "source": "free_trial",
+      "owner": "Meera",
+      "created_at": "2026-11-06T10:07:00+05:30"
+    },
+    {
+      "lead_id": "L-10366",
+      "source": "contact_sales",
+      "owner": "Ananya",
+      "created_at": "2026-11-11T18:51:00+05:30"
+    },
+    {
+      "lead_id": "L-10352",
+      "source": "demo_request",
+      "owner": "Ananya",
+      "created_at": "2026-11-12T09:28:00+05:30"
+    },
+    {
+      "lead_id": "L-10154",
+      "source": "free_trial",
+      "owner": "Karan",
+      "created_at": "2026-11-16T09:33:00+05:30"
+    },
+    {
+      "lead_id": "L-10244",
+      "source": "demo_request",
+      "owner": "Vikram",
+      "created_at": "2026-11-17T14:23:00+05:30"
+    },
+    {
+      "lead_id": "L-10041",
+      "source": "free_trial",
+      "owner": "Meera",
+      "created_at": "2026-11-18T11:37:00+05:30"
+    },
+    {
+      "lead_id": "L-10032",
+      "source": "demo_request",
+      "owner": "Farah",
+      "created_at": "2026-11-20T14:21:00+05:30"
+    },
+    {
+      "lead_id": "L-10203",
+      "source": "free_trial",
+      "owner": "Farah",
+      "created_at": "2026-11-23T06:31:00+05:30"
+    },
+    {
+      "lead_id": "L-10294",
+      "source": "contact_sales",
+      "owner": "Farah",
+      "created_at": "2026-11-23T10:39:00+05:30"
+    },
+    {
+      "lead_id": "L-10215",
+      "source": "webinar",
+      "owner": "Farah",
+      "created_at": "2026-11-23T10:51:00+05:30"
+    },
+    {
+      "lead_id": "L-10268",
+      "source": "contact_sales",
+      "owner": "Meera",
+      "created_at": "2026-11-23T12:33:00+05:30"
+    },
+    {
+      "lead_id": "L-10275",
+      "source": "free_trial",
+      "owner": "Ananya",
+      "created_at": "2026-11-25T14:02:00+05:30"
+    },
+    {
+      "lead_id": "L-10199",
+      "source": "demo_request",
+      "owner": "Meera",
+      "created_at": "2026-11-25T18:17:00+05:30"
+    }
+  ]
+}

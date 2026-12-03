@@ -1,0 +1,58 @@
+[
+  {
+    "severity": "high",
+    "type": "source_sla_breach",
+    "group": "webinar",
+    "leads_affected": 41,
+    "message": "Source 'webinar': 65.1% of leads missed the 240-minute SLA (p90 405.5 business min). Diagnosis: routing lag dominates (fix assignment rules, queues or batch imports)."
+  },
+  {
+    "severity": "high",
+    "type": "untouched_overdue",
+    "leads_affected": 14,
+    "message": "14 leads have no first touch and are past their SLA.",
+    "lead_ids": [
+      "L-10284",
+      "L-10121",
+      "L-10366",
+      "L-10352",
+      "L-10154",
+      "L-10244",
+      "L-10041",
+      "L-10032",
+      "L-10203",
+      "L-10294",
+      "L-10215",
+      "L-10268",
+      "L-10275",
+      "L-10199"
+    ]
+  },
+  {
+    "severity": "medium",
+    "type": "slow_owner",
+    "group": "Karan",
+    "leads_affected": 49,
+    "message": "Owner 'Karan': rep-lag p90 is 337.2 business min, more than twice the team p90 of 145.2."
+  },
+  {
+    "severity": "medium",
+    "type": "source_sla_breach",
+    "group": "demo_request",
+    "leads_affected": 33,
+    "message": "Source 'demo_request': 32.0% of leads missed the 15-minute SLA (p90 29.8 business min). Diagnosis: rep lag dominates (fix alerts, coverage or rep capacity)."
+  },
+  {
+    "severity": "medium",
+    "type": "source_sla_breach",
+    "group": "free_trial",
+    "leads_affected": 32,
+    "message": "Source 'free_trial': 26.0% of leads missed the 60-minute SLA (p90 102.8 business min). Diagnosis: rep lag dominates (fix alerts, coverage or rep capacity)."
+  },
+  {
+    "severity": "low",
+    "type": "data_quality",
+    "leads_affected": 30,
+    "message": "Rows excluded or adjusted: missing_owner (6), missing_routed_at (20), touch_before_created (2), unparseable_timestamp (2)."
+  }
+]

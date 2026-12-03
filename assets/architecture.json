@@ -1,0 +1,125 @@
+{
+  "tag": "speed-to-lead-sla-auditor",
+  "title": "Find where inbound leads wait, routing or reps,",
+  "highlight": "before the buyer goes cold",
+  "subtitle": "A local-first skill that reads a CRM lead export, measures response time in business minutes, and splits the wait into routing lag and rep lag.",
+  "impact": [
+    "Protects inbound conversion",
+    "Separates routing fixes from rep fixes",
+    "Catches leads nobody touched"
+  ],
+  "panels": [
+    {
+      "title": "Inputs and setup",
+      "subtitle": "What you provide. No API keys needed.",
+      "steps": [
+        "Export leads as CSV: created, routed, first touch, owner, source",
+        "Set timezone, business hours and holidays",
+        "Set SLA minutes per source in sla-config.json"
+      ],
+      "groups": [
+        {
+          "label": "CRMs and sheets",
+          "items": [
+            "hubspot",
+            "salesforce",
+            "zoho",
+            "pipedrive",
+            "attio",
+            "googlesheets",
+            "excel"
+          ],
+          "code": [
+            "sla-config.json"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Deterministic auditor",
+      "script": "audit_speed_to_lead.py",
+      "blocks": [
+        {
+          "title": "Business-minutes clock",
+          "body": "Counts only working time across weekends, holidays and timezones"
+        },
+        {
+          "title": "Lag splitter",
+          "body": "Routing lag (created to routed) vs rep lag (routed to first touch)"
+        },
+        {
+          "title": "Tail-latency stats",
+          "body": "p50, p90 and p99 by source, owner and segment"
+        },
+        {
+          "title": "SLA and hygiene checks",
+          "body": "Breaches, untouched leads, touch-before-create and bad timestamps"
+        }
+      ]
+    },
+    {
+      "title": "Agent skill diagnosis",
+      "subtitle": "Runs inside the coding agent you already use",
+      "works_with": [
+        "claude",
+        "gemini",
+        "cursor",
+        "github"
+      ],
+      "steps": [
+        "Runs the Python auditor as a black box and <b>never reads raw lead rows</b>",
+        "Reads summary.json and alerts.json, applies the playbook in references/",
+        "Names the bottleneck and drafts one concrete fix per alert"
+      ]
+    },
+    {
+      "title": "RevOps outputs",
+      "subtitle": "Sample report, Markdown plus JSON",
+      "stats": [
+        {
+          "big": "406 min",
+          "small": "webinar p90 vs 240 SLA · routing lag"
+        },
+        {
+          "big": "65%",
+          "small": "webinar leads past SLA"
+        },
+        {
+          "big": "2.3×",
+          "small": "one rep’s p90 lag vs team p90"
+        },
+        {
+          "big": "14",
+          "small": "leads never touched, past SLA"
+        }
+      ],
+      "spec": "<b>Fix spec:</b> move webinar import from 4-hour batch to real-time routing; alert owner at 50% of SLA",
+      "groups": [
+        {
+          "label": "Where you act on it",
+          "code": [
+            "report.md",
+            "alerts.json"
+          ],
+          "items": [
+            "slack",
+            "notion",
+            "linear",
+            "jira"
+          ]
+        }
+      ]
+    }
+  ],
+  "arrows": [
+    "CSV + config",
+    "Aggregates only (JSON)",
+    "Ranked alerts"
+  ],
+  "footer": [
+    "Runs on your machine in under a second",
+    "Zero external Python dependencies",
+    "No raw lead data sent to an LLM",
+    "Built for RevOps, sales and GTM leaders"
+  ]
+}
