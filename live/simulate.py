@@ -149,7 +149,7 @@ def main(argv=None) -> int:
     ap.add_argument("--day", type=int, choices=range(1, 8), required=True, help="story day 1 to 7")
     ap.add_argument("--csv", help="write the snapshot to this CSV (dry run)")
     ap.add_argument("--push", action="store_true", help="upsert the snapshot into HubSpot (needs HUBSPOT_TOKEN)")
-    ap.add_argument("--setup", action="store_true", help="create the HubSpot contact properties first")
+    ap.add_argument("--setup", action="store_true", help="kept for compatibility; properties are always checked")
     ap.add_argument("--fix-day", type=int, default=5, help="story day routing becomes real time (default 5)")
     ap.add_argument("--seed", type=int, default=2026)
     ap.add_argument("--state", help="write {story_day, as_of, day_start} JSON here for the auditor")
@@ -171,8 +171,8 @@ def main(argv=None) -> int:
         from hubspot import HubSpot, HubSpotError
         try:
             hs = HubSpot()
-            if args.setup:
-                print("created properties:", hs.ensure_properties() or "none (already there)")
+            # idempotent: creates only missing fields, so it runs every time
+            print("created properties:", hs.ensure_properties() or "none (already there)")
             print(f"upserted {hs.upsert_leads(rows)} contacts")
         except HubSpotError as err:
             print(f"::error::HubSpot: {err}")

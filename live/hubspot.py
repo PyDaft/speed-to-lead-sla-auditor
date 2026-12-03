@@ -27,13 +27,13 @@ from datetime import datetime, timezone
 API = "https://api.hubapi.com"
 GROUP = {"name": "speed_to_lead_lab", "label": "Speed-to-lead lab (synthetic)"}
 PROPERTIES = [
-    ("stl_lead_id", "Lead ID (synthetic)", "string", "text"),
-    ("stl_created_at", "Lead created at", "datetime", "date"),
-    ("stl_routed_at", "Lead routed at", "datetime", "date"),
-    ("stl_first_touch_at", "First touch at", "datetime", "date"),
-    ("stl_rep", "Rep (synthetic)", "string", "text"),
-    ("stl_source", "Lead source (synthetic)", "string", "text"),
-    ("stl_segment", "Segment (synthetic)", "string", "text"),
+    ("stl_lead_id", "STL lead ID", "string", "text"),
+    ("stl_created_at", "STL lead created at", "datetime", "date"),
+    ("stl_routed_at", "STL lead routed at", "datetime", "date"),
+    ("stl_first_touch_at", "STL first touch at", "datetime", "date"),
+    ("stl_rep", "STL rep", "string", "text"),
+    ("stl_source", "STL lead source", "string", "text"),
+    ("stl_segment", "STL segment", "string", "text"),
 ]
 DATETIME_PROPS = {"stl_created_at", "stl_routed_at", "stl_first_touch_at"}
 
@@ -82,9 +82,14 @@ class HubSpot:
         for name, label, ptype, field in PROPERTIES:
             if name in existing:
                 continue
-            self.request("POST", "/crm/v3/properties/contacts", {
-                "name": name, "label": label, "type": ptype, "fieldType": field, "groupName": GROUP["name"],
-            })
+            try:
+                self.request("POST", "/crm/v3/properties/contacts", {
+                    "name": name, "label": label, "type": ptype, "fieldType": field, "groupName": GROUP["name"],
+                })
+            except HubSpotError as err:
+                if "already exists" in str(err) or "409" in str(err):
+                    continue
+                raise HubSpotError(f"could not create property {name}: {err}") from None
             created.append(name)
         return created
 
