@@ -1,0 +1,14 @@
+{
+  "timezone": "Asia/Kolkata",
+  "business_hours": { "start": "09:30", "end": "18:30" },
+  "workdays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+  "holidays": [],
+  "sla_minutes": {
+    "demo_request": 15,
+    "contact_sales": 30,
+    "free_trial": 60,
+    "webinar": 60,
+    "content_download": 480,
+    "default": 60
+  }
+}

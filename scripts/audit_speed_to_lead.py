@@ -91,6 +91,11 @@ def parse_ts(value: str | None, tz: tzinfo) -> datetime | None:
     text = value.strip()
     if not text:
         return None
+    try:  # ISO 8601 in all its forms (fractions, offsets, Z) on Python 3.11+
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        return dt.replace(tzinfo=tz) if dt.tzinfo is None else dt.astimezone(tz)
+    except ValueError:
+        pass
     text = text.replace("Z", "+0000") if text.endswith("Z") else text
     # Python's %z wants +0530, not +05:30, before 3.7 style; normalise.
     text = re.sub(r"([+-]\d{2}):(\d{2})$", r"\1\2", text)
@@ -214,8 +219,9 @@ def short_hash(text: str) -> str:
     return "rep-" + hashlib.sha256(text.encode()).hexdigest()[:6]
 
 
-def audit(rows: list[dict], cfg: dict, hash_owners: bool = False) -> dict:
+def audit(rows: list[dict], cfg: dict, hash_owners: bool = False, created_since: str | None = None) -> dict:
     cal = Calendar.from_config(cfg)
+    since = parse_ts(created_since, cal.tz) if created_since else None
     cols = cfg["columns"]
     slas = cfg["sla_minutes"]
     issues: dict[str, list[str]] = defaultdict(list)
@@ -234,10 +240,12 @@ def audit(rows: list[dict], cfg: dict, hash_owners: bool = False) -> dict:
         if created is None:
             issues["missing_created_at"].append(lid)
             continue
+        if since is not None and created < since:
+            continue
         if touched is not None and touched < created:
             issues["touch_before_created"].append(lid)
             continue
-        if cols["routed_at"] in row and routed is None:
+        if cols["routed_at"] in row and routed is None and touched is not None:
             issues["missing_routed_at"].append(lid)
         if routed is not None and routed < created:
             issues["routed_before_created"].append(lid)
@@ -549,10 +557,14 @@ def render_report(s: dict) -> str:
 # --------------------------------------------------------------------------- #
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Audit speed-to-lead against business-hours SLAs.")
-    ap.add_argument("leads_csv", help="CSV export with one row per lead")
+    ap.add_argument("leads_csv", nargs="?", help="CSV export with one row per lead (not needed with --source hubspot)")
     ap.add_argument("--config", help="sla-config.json (timezone, hours, SLAs, column map)")
     ap.add_argument("--out", default="out", help="output folder (default: out)")
     ap.add_argument("--hash-owners", action="store_true", help="replace owner names with stable hashes")
+    ap.add_argument("--as-of", help="judge untouched leads as of this ISO time (overrides config)")
+    ap.add_argument("--created-since", help="only audit leads created at or after this ISO time")
+    ap.add_argument("--source", choices=["csv", "hubspot"], default="csv",
+                    help="read leads from a CSV export (default) or live from HubSpot (needs HUBSPOT_TOKEN)")
     ap.add_argument("--quiet", action="store_true", help="do not print the headline")
     args = ap.parse_args(argv)
 
@@ -561,18 +573,30 @@ def main(argv: list[str] | None = None) -> int:
         with open(args.config, encoding="utf-8") as fh:
             user_cfg = json.load(fh)
     cfg = merge_config(user_cfg)
+    if args.as_of:
+        cfg["as_of"] = args.as_of
 
-    with open(args.leads_csv, newline="", encoding="utf-8-sig") as fh:
-        rows = list(csv.DictReader(fh))
+    if args.source == "hubspot":
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "live"))
+        from hubspot import HubSpot  # standard library client, reads HUBSPOT_TOKEN
+
+        rows = HubSpot().fetch_leads()
+        cfg["columns"] = dict(DEFAULT_CONFIG["columns"])  # the client returns standard names
+    else:
+        if not args.leads_csv:
+            print("Give a CSV path, or use --source hubspot.", file=sys.stderr)
+            return 2
+        with open(args.leads_csv, newline="", encoding="utf-8-sig") as fh:
+            rows = list(csv.DictReader(fh))
     if not rows:
-        print("No rows found in", args.leads_csv, file=sys.stderr)
+        print("No leads found.", file=sys.stderr)
         return 2
     missing = [c for c in ("lead_id", "created_at", "first_touch_at") if cfg["columns"][c] not in rows[0]]
     if missing:
         print(f"Missing required columns: {missing}. Map them under 'columns' in the config.", file=sys.stderr)
         return 2
 
-    summary = audit(rows, cfg, hash_owners=args.hash_owners)
+    summary = audit(rows, cfg, hash_owners=args.hash_owners, created_since=args.created_since)
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "summary.json"), "w", encoding="utf-8") as fh:
         json.dump({k: v for k, v in summary.items() if k != "alerts"}, fh, indent=2)

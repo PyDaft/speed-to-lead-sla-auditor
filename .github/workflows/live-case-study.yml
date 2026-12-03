@@ -1,0 +1,85 @@
+name: Live case study
+
+# Plays the speed-to-lead story against a HubSpot developer test account.
+# Manual runs load a chosen story day; the daily schedule re-audits what is in HubSpot.
+# All lead data is synthetic.
+
+on:
+  workflow_dispatch:
+    inputs:
+      day:
+        description: "Story day to load (1-7). Leave empty to audit HubSpot as it is."
+        required: false
+        default: ""
+      setup:
+        description: "Create the custom contact properties first (needed once)"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "17 3 * * 1-5"   # 08:47 IST, weekdays
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-case-study
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      HUBSPOT_TOKEN: ${{ secrets.HUBSPOT_TOKEN }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      DAY: ${{ github.event.inputs.day }}
+      SETUP: ${{ github.event.inputs.setup }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check secrets
+        run: |
+          if [ -z "$HUBSPOT_TOKEN" ]; then
+            echo "::error::Add the HUBSPOT_TOKEN repository secret first."; exit 1
+          fi
+
+      - name: Load story day into HubSpot
+        if: env.DAY != ''
+        run: |
+          mkdir -p out
+          ARGS="--day $DAY --push --state out/story.json"
+          if [ "$SETUP" = "true" ]; then ARGS="$ARGS --setup"; fi
+          python live/simulate.py $ARGS
+
+      - name: Audit leads from HubSpot
+        run: |
+          mkdir -p out
+          ARGS="--source hubspot --config live/sla-config.json --out out"
+          if [ -f out/story.json ]; then
+            AS_OF=$(python -c "import json;print(json.load(open('out/story.json'))['as_of'])")
+            SINCE=$(python -c "import json;print(json.load(open('out/story.json'))['day_start'])")
+            ARGS="$ARGS --as-of $AS_OF --created-since $SINCE"
+          fi
+          python scripts/audit_speed_to_lead.py $ARGS
+
+      - name: Agent diagnosis
+        run: python live/diagnose.py out > out/diagnosis.md
+
+      - name: Publish run summary
+        run: |
+          {
+            echo "## Agent diagnosis"
+            cat out/diagnosis.md
+            echo
+            cat out/report.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: audit-${{ github.run_number }}
+          path: out/
+          retention-days: 30
