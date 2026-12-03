@@ -35,8 +35,10 @@ def build_prompt(out_dir: str) -> tuple[str, str]:
         + playbook + "\n</playbook>"
     )
     user = (
-        "Here is today's audit. Write: (1) a two-sentence headline, (2) a table of the alerts that matter with "
-        "one concrete fix each, (3) one line on data quality. Keep it under 200 words.\n\n"
+        "Here is today's audit. Write: (1) a two-sentence headline, (2) a bulleted list of the alerts that matter, "
+        "each as '<alert> → <one concrete fix>', (3) one line on data quality. No tables and no headings; the text "
+        "is posted to Slack. If 'window' says rows were left out by design, do not treat them as a data issue. "
+        "If there are no alerts, say the day looks normal. Keep it under 160 words.\n\n"
         f"<summary>\n{json.dumps(slim, indent=1)}\n</summary>\n\n<alerts>\n{json.dumps(alerts, indent=1)}\n</alerts>"
     )
     return system, user

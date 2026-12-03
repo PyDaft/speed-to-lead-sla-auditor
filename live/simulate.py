@@ -83,7 +83,7 @@ def build_week(seed: int = 2026, start: date = date(2026, 12, 7), fix_day: int =
         segment = pick(rng, SEGMENTS)
         lag = rng.expovariate(1 / TYPICAL_REP_LAG[source]) * (0.8 if segment == "enterprise" else 1.0)
         touched = next_open(routed + timedelta(minutes=lag), days).replace(microsecond=0)
-        never = rng.random() < 0.02
+        never = day_no >= 3 and rng.random() < 0.01
         w = f"{rng.choice(WORDS)} {rng.choice(NOUNS)}"
         leads.append({
             "lead_id": f"L-{20000 + n}",

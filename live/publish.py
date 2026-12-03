@@ -59,7 +59,8 @@ def slack_payload(run: dict, run_url: str) -> dict:
     day = f"Story day {story['story_day']} · " if story.get("story_day") else ""
     o = s["overall"]
     high = [a for a in run["alerts"] if a["severity"] == "high"]
-    icon = ":rotating_light:" if high else ":white_check_mark:"
+    medium = [a for a in run["alerts"] if a["severity"] == "medium"]
+    icon = ":rotating_light:" if high else (":warning:" if medium else ":white_check_mark:")
     head = (f"{icon} *Speed-to-lead audit* · {day}{s['leads_analysed']} leads · "
             f"p90 {o['business_minutes']['p90']} business min · {o['breach_rate']}% past SLA")
     lines = [f"• *{a['severity'].upper()}* {a['message']}" for a in run["alerts"] if a["type"] != "data_quality"][:4]
@@ -77,11 +78,21 @@ def slack_payload(run: dict, run_url: str) -> dict:
 
 def slackify(md: str) -> str:
     """Light Markdown to Slack mrkdwn: **bold** -> *bold*, drop table rules and headings marks."""
-    out = []
+    out, header_skipped = [], False
     for line in md.splitlines():
-        if set(line.strip()) <= set("|-: ") and line.strip():
+        stripped = line.strip()
+        if stripped and set(stripped) <= set("|-: "):
+            continue  # table rule
+        if stripped.startswith("|") and stripped.endswith("|"):
+            cells = [c.strip() for c in stripped.strip("|").split("|")]
+            if not header_skipped:
+                header_skipped = True  # first table row is the header
+                continue
+            out.append("• " + " → ".join(c.replace("**", "*") for c in cells if c))
             continue
-        line = line.replace("**", "*").lstrip("#").strip() if line.startswith("#") else line.replace("**", "*")
+        line = line.replace("**", "*")
+        if line.startswith("#"):
+            line = "*" + line.lstrip("#").strip() + "*"
         out.append(line)
     return "\n".join(out)
 

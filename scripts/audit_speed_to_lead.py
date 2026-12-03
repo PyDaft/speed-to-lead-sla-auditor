@@ -227,6 +227,7 @@ def audit(rows: list[dict], cfg: dict, hash_owners: bool = False, created_since:
     issues: dict[str, list[str]] = defaultdict(list)
     leads: list[Lead] = []
     latest_seen: datetime | None = None
+    outside_window = 0
 
     for i, row in enumerate(rows, start=2):  # row 1 is the CSV header
         lid = (row.get(cols["lead_id"]) or f"row{i}").strip()
@@ -241,6 +242,7 @@ def audit(rows: list[dict], cfg: dict, hash_owners: bool = False, created_since:
             issues["missing_created_at"].append(lid)
             continue
         if since is not None and created < since:
+            outside_window += 1
             continue
         if touched is not None and touched < created:
             issues["touch_before_created"].append(lid)
@@ -296,7 +298,13 @@ def audit(rows: list[dict], cfg: dict, hash_owners: bool = False, created_since:
             ld.untouched_overdue = waited > ld.sla
             ld.biz_wait = None
 
-    return build_summary(leads, issues, cfg, as_of, len(rows))
+    summary = build_summary(leads, issues, cfg, as_of, len(rows))
+    summary["window"] = {
+        "created_since": since.isoformat() if since else None,
+        "rows_outside_window": outside_window,
+        "note": "Leads created before created_since are left out on purpose, not data-quality issues." if since else None,
+    }
+    return summary
 
 
 def group_stats(leads: list[Lead], key) -> dict:
@@ -407,7 +415,8 @@ def build_alerts(s: dict) -> list[dict]:
         )
     for name, g in s["by_source"].items():
         affected = g["breaches"] + g["untouched_overdue"]
-        if affected and g["breach_rate"] and g["breach_rate"] >= 20:
+        # avoid alerting on tiny samples ("1 of 4 missed"): need 3+ affected leads
+        if affected >= 3 and g["breach_rate"] and g["breach_rate"] >= 20:
             alerts.append(
                 {
                     "severity": "high" if g["breach_rate"] >= 40 else "medium",
@@ -467,6 +476,7 @@ def fmt(x) -> str:
 
 def render_report(s: dict) -> str:
     o = s["overall"]
+    win = s.get("window") or {}
     lines = [
         "# Speed-to-lead SLA audit",
         "",
@@ -476,7 +486,9 @@ def render_report(s: dict) -> str:
         "",
         "## Headline",
         "",
-        f"- **{s['leads_analysed']}** leads analysed ({s['rows_read']} rows read)",
+        f"- **{s['leads_analysed']}** leads analysed ({s['rows_read']} rows read"
+        + (f"; {win['rows_outside_window']} created before {win['created_since']} left out by design" if win.get("created_since") else "")
+        + ")",
         f"- Median wait **{fmt(o['business_minutes']['p50'])} business minutes**; "
         f"p90 **{fmt(o['business_minutes']['p90'])}**; p99 **{fmt(o['business_minutes']['p99'])}**",
         f"- In calendar time the p90 buyer waited **{fmt(o['calendar_hours']['p90'])} hours**",
