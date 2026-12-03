@@ -168,11 +168,15 @@ def main(argv=None) -> int:
             w.writerows(rows)
         print(f"wrote {args.csv}")
     if args.push:
-        from hubspot import HubSpot
-        hs = HubSpot()
-        if args.setup:
-            print("created properties:", hs.ensure_properties() or "none (already there)")
-        print(f"upserted {hs.upsert_leads(rows)} contacts")
+        from hubspot import HubSpot, HubSpotError
+        try:
+            hs = HubSpot()
+            if args.setup:
+                print("created properties:", hs.ensure_properties() or "none (already there)")
+            print(f"upserted {hs.upsert_leads(rows)} contacts")
+        except HubSpotError as err:
+            print(f"::error::HubSpot: {err}")
+            return 1
     state = {"story_day": args.day, "as_of": as_of, "day_start": as_of[:10] + "T00:00:00+05:30"}
     if args.state:
         os.makedirs(os.path.dirname(os.path.abspath(args.state)), exist_ok=True)

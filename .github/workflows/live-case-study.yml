@@ -35,9 +35,9 @@ jobs:
       DAY: ${{ github.event.inputs.day }}
       SETUP: ${{ github.event.inputs.setup }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
@@ -78,7 +78,7 @@ jobs:
             cat out/report.md
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: audit-${{ github.run_number }}
           path: out/
