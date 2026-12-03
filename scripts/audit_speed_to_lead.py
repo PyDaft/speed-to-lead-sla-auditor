@@ -222,6 +222,7 @@ def short_hash(text: str) -> str:
 def audit(rows: list[dict], cfg: dict, hash_owners: bool = False, created_since: str | None = None) -> dict:
     cal = Calendar.from_config(cfg)
     since = parse_ts(created_since, cal.tz) if created_since else None
+    cutoff = parse_ts(cfg["as_of"], cal.tz) if cfg.get("as_of") else None  # replay: ignore the future
     cols = cfg["columns"]
     slas = cfg["sla_minutes"]
     issues: dict[str, list[str]] = defaultdict(list)
@@ -244,6 +245,12 @@ def audit(rows: list[dict], cfg: dict, hash_owners: bool = False, created_since:
         if since is not None and created < since:
             outside_window += 1
             continue
+        if cutoff is not None and created > cutoff:
+            outside_window += 1
+            continue
+        if cutoff is not None:
+            routed = routed if routed is not None and routed <= cutoff else None
+            touched = touched if touched is not None and touched <= cutoff else None
         if touched is not None and touched < created:
             issues["touch_before_created"].append(lid)
             continue

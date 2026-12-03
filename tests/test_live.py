@@ -66,6 +66,15 @@ class Story(unittest.TestCase):
         self.assertTrue(all(r["created_at"] <= as_of for r in rows))
         self.assertTrue(all(not r["first_touch_at"] or r["first_touch_at"] <= as_of for r in rows))
 
+    def test_replay_ignores_the_future(self):
+        # all 7 days loaded (as HubSpot holds after day 7), audited as of day 1
+        rows = simulate.build_week()
+        _, as_of1 = simulate.snapshot(rows, 1)
+        replay = a.audit(rows, dict(CFG, as_of=as_of1), created_since=as_of1[:10] + "T00:00:00+05:30")
+        direct = week_day(1)
+        self.assertEqual(replay["leads_analysed"], direct["leads_analysed"])
+        self.assertEqual(replay["by_source"]["webinar"]["business_minutes"], direct["by_source"]["webinar"]["business_minutes"])
+
     def test_deterministic(self):
         self.assertEqual(simulate.build_week()[:5], simulate.build_week()[:5])
 
