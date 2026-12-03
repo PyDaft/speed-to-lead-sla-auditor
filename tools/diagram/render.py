@@ -174,7 +174,8 @@ h1 mark{{background:linear-gradient(180deg,transparent 52%,#DDF3A8 52%,#DDF3A8 9
 def main(spec_path):
     spec = json.load(open(spec_path))
     out_dir = os.path.dirname(os.path.abspath(spec_path))
-    html_path = os.path.join(out_dir, "architecture.html")
+    stem = os.path.splitext(os.path.basename(spec_path))[0]
+    html_path = os.path.join(out_dir, stem + ".html")
     open(html_path, "w", encoding="utf-8").write(build(spec))
     try:
         from playwright.sync_api import sync_playwright
@@ -189,9 +190,9 @@ def main(spec_path):
         overflow = page.evaluate(
             "() => [...document.querySelectorAll('.panel')].map(p => p.scrollHeight - p.clientHeight)"
         )
-        page.screenshot(path=os.path.join(out_dir, "architecture.png"), full_page=False)
+        page.screenshot(path=os.path.join(out_dir, stem + ".png"), full_page=False)
         browser.close()
-    print("Wrote", html_path, "and architecture.png; panel overflow px:", overflow)
+    print("Wrote", html_path, "and", stem + ".png; panel overflow px:", overflow)
 
 
 if __name__ == "__main__":

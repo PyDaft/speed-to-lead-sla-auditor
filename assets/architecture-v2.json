@@ -1,0 +1,127 @@
+{
+  "tag": "speed-to-lead-sla-auditor · v2",
+  "title": "Plug any CRM, runner or destination into one audit,",
+  "highlight": "without changing the engine",
+  "subtitle": "Every source becomes the same lead rows through a small adapter. The engine, the agent and the outputs stay the same whether the data comes from a CSV, HubSpot or another CRM.",
+  "impact": [
+    "Works with the CRM you already run",
+    "Same numbers on a laptop or in CI",
+    "Results land where the team works"
+  ],
+  "panels": [
+    {
+      "title": "Any source",
+      "subtitle": "Export a file or connect a CRM API.",
+      "steps": [
+        "Export leads as CSV from any CRM or sheet",
+        "Or point an adapter at a CRM API (HubSpot built in)",
+        "Map columns and SLAs in one config file"
+      ],
+      "groups": [
+        {
+          "label": "Sources",
+          "items": [
+            "hubspot",
+            "salesforce",
+            "zoho",
+            "pipedrive",
+            "attio",
+            "googlesheets",
+            "excel"
+          ],
+          "code": [
+            "sla-config.json"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Adapters and engine",
+      "script": "audit_speed_to_lead.py",
+      "blocks": [
+        {
+          "title": "Adapter contract",
+          "body": "Each source returns the same rows: id, created, routed, first touch, owner, source"
+        },
+        {
+          "title": "Built-in adapters",
+          "body": "CSV export and HubSpot API; a new CRM needs one fetch function"
+        },
+        {
+          "title": "Business-minutes engine",
+          "body": "Working-time clock, routing vs rep lag, p50/p90/p99 by source and owner"
+        },
+        {
+          "title": "Alerts and report",
+          "body": "Ranked alerts, Markdown report and JSON summary"
+        }
+      ]
+    },
+    {
+      "title": "Agent and runner",
+      "subtitle": "Same skill, wherever it runs",
+      "works_with": [
+        "claude",
+        "gemini",
+        "cursor",
+        "githubactions"
+      ],
+      "steps": [
+        "On a laptop: run the script, ask the agent to explain",
+        "Scheduled: GitHub Actions or any CI runs it daily",
+        "The agent reads <b>only aggregates</b>, never raw rows"
+      ]
+    },
+    {
+      "title": "Any destination",
+      "subtitle": "Built-in outputs, plus webhooks",
+      "stats": [
+        {
+          "big": "2",
+          "small": "sources built in: CSV and HubSpot API"
+        },
+        {
+          "big": "1",
+          "small": "function to add a new CRM"
+        },
+        {
+          "big": "4",
+          "small": "outputs: Markdown, JSON, Slack, Sheet rows"
+        },
+        {
+          "big": "0",
+          "small": "raw lead rows sent to an LLM"
+        }
+      ],
+      "spec": "<b>Contract:</b> adapters in, aggregates out. Swap a source or a destination and nothing else changes.",
+      "groups": [
+        {
+          "label": "Built in",
+          "items": [
+            "slack",
+            "googlesheets"
+          ]
+        },
+        {
+          "label": "Next, via webhook",
+          "items": [
+            "notion",
+            "linear",
+            "jira"
+          ]
+        }
+      ]
+    }
+  ],
+  "arrows": [
+    "Lead rows",
+    "Aggregates (JSON)",
+    "Alerts + diagnosis"
+  ],
+  "footer": [
+    "Standard-library Python",
+    "Runs locally or on a schedule",
+    "No raw lead data sent to an LLM",
+    "Built for RevOps and GTM engineers"
+  ]
+}

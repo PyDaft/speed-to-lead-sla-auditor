@@ -4,6 +4,14 @@ Find where inbound leads wait, routing or reps, before the buyer goes cold.
 
 ![Architecture: inputs, deterministic auditor, agent diagnosis, RevOps outputs](assets/architecture.png)
 
+<details>
+<summary><b>Architecture v2: plug in any source, runner or destination</b></summary>
+
+![Architecture v2: any source through an adapter into the same engine, agent and outputs](assets/architecture-v2.png)
+
+Every source becomes the same lead rows through a small adapter (CSV and HubSpot are built in). The engine, the agent and the outputs do not change when the source does. The running case study is in [`live/`](live).
+</details>
+
 A small agent skill with a real engine underneath. It reads a CRM lead export, measures response time in **business minutes**, and splits each wait into **routing lag** (created to routed) and **rep lag** (routed to first touch). It reports p50, p90 and p99 by source, owner and segment, lists SLA breaches and leads nobody touched, and flags data-quality problems.
 
 - Standard-library Python, no API keys, runs in under a second
