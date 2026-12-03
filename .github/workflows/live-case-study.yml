@@ -69,6 +69,14 @@ jobs:
       - name: Agent diagnosis
         run: python live/diagnose.py out > out/diagnosis.md
 
+      - name: Post to Slack and the Google Sheet
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+          SHEETS_WEBHOOK_URL: ${{ secrets.SHEETS_WEBHOOK_URL }}
+          SHEETS_WEBHOOK_SECRET: ${{ secrets.SHEETS_WEBHOOK_SECRET }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: python live/publish.py out
+
       - name: Publish run summary
         run: |
           {
@@ -78,7 +86,7 @@ jobs:
             cat out/report.md
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: audit-${{ github.run_number }}
           path: out/

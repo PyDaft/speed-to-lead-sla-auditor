@@ -121,3 +121,33 @@ class Client(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Publish(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        import publish
+        self.publish = publish
+        self.tmp = tempfile.mkdtemp()
+        rows, as_of = simulate.snapshot(simulate.build_week(), 3)
+        s = a.audit(rows, dict(CFG, as_of=as_of), created_since=as_of[:10] + "T00:00:00+05:30")
+        json.dump({k: v for k, v in s.items() if k != "alerts"}, open(os.path.join(self.tmp, "summary.json"), "w"))
+        json.dump(s["alerts"], open(os.path.join(self.tmp, "alerts.json"), "w"))
+        json.dump({"story_day": 3, "as_of": as_of}, open(os.path.join(self.tmp, "story.json"), "w"))
+        open(os.path.join(self.tmp, "diagnosis.md"), "w").write("**Routing lag** on webinar.\n\n| a | b |\n|---|---|\n| 1 | 2 |")
+
+    def test_sheet_rows_shape(self):
+        rows = self.publish.sheet_rows(self.publish.load(self.tmp), "2026-12-03T00:00:00+00:00")
+        self.assertEqual(len(rows["daily_metrics"][0]), 14)
+        web = [r for r in rows["daily_metrics"] if r[3] == "webinar"][0]
+        self.assertEqual(web[1], 3)
+        self.assertGreater(web[9], 50)
+        self.assertTrue(any(r[4] == "source_sla_breach" and r[5] == "webinar" for r in rows["alerts"]))
+
+    def test_slack_message(self):
+        msg = self.publish.slack_payload(self.publish.load(self.tmp), "https://example.com/run")
+        text = json.dumps(msg)
+        self.assertIn("Story day 3", msg["text"])
+        self.assertIn("webinar", text)
+        self.assertIn("*Routing lag*", text)
+        self.assertNotIn("|---|", text)
