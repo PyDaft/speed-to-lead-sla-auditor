@@ -65,6 +65,26 @@ def next_step(diagnosis: str) -> str:
     return fix
 
 
+DASHBOARD_URL = "https://datastudio.google.com/reporting/6a98a9e8-e1a9-4507-80dd-f3b86c13567b"
+
+
+def dashboard_section(sources: dict) -> str:
+    """The dashboard link and one line per chart.
+
+    The first two lines describe the replayed story week, so they are fixed text.
+    The last comes from this run.
+    """
+    ranked = sorted(((g["breach_rate"], name) for name, g in sources.items()
+                     if g["breach_rate"] is not None), reverse=True)
+    latest = ", ".join(f"{label(name).lower()} {rate:.0f}%" for rate, name in ranked)
+    lines = [f":bar_chart: *<{DASHBOARD_URL}|Dashboard>*",
+             "• *Where the wait was (replay):* on 9 Dec, webinar leads waited 215 min for an owner and 15 for the rep.",
+             "• *Missed target (replay):* webinar 94% on 9 Dec, 0% from 11 Dec."]
+    if latest:
+        lines.append(f"• *Missed target by source, this run:* {latest}.")
+    return "\n".join(lines)
+
+
 def slack_payload(run: dict, run_url: str) -> dict:
     """A short message for a sales leader: what is working, what is not, what to do and where.
 
@@ -116,6 +136,8 @@ def slack_payload(run: dict, run_url: str) -> dict:
         sections.append(":warning: *Needs attention*\n" + "\n".join(issues))
         sections.append(":arrow_forward: *Do next*\n" +
                         "\n".join(f"{i}. {t}" for i, t in enumerate(actions, 1)))
+
+    sections.append(dashboard_section(sources))
 
     blocks = [{"type": "header", "text": {"type": "plain_text", "text": head}}]
     blocks += [{"type": "section", "text": {"type": "mrkdwn", "text": t[:2900]}} for t in sections]

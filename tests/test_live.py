@@ -165,6 +165,13 @@ class Publish(unittest.TestCase):
         waiting = len(s["untouched_overdue"])
         self.assertIn(f"{late} answered late · {waiting} overdue with no reply", text)
 
+    def test_slack_message_links_the_dashboard(self):
+        run = self.publish.load(self.tmp)
+        text = json.dumps(self.publish.slack_payload(run, ""), ensure_ascii=False)
+        self.assertIn(self.publish.DASHBOARD_URL, text)
+        rate = run["summary"]["by_source"]["webinar"]["breach_rate"]
+        self.assertIn(f"webinar {rate:.0f}%", text)
+
     def test_slack_message_on_a_good_day(self):
         run = self.publish.load(self.tmp)
         run["alerts"], run["summary"]["untouched_overdue"] = [], []
