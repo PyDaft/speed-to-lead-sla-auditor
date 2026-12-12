@@ -16,6 +16,7 @@ import json
 import os
 import sys
 import urllib.request
+from collections import Counter
 from datetime import datetime, timezone
 
 
@@ -24,14 +25,10 @@ def load(out_dir: str) -> dict:
         "summary": json.load(open(os.path.join(out_dir, "summary.json"))),
         "alerts": json.load(open(os.path.join(out_dir, "alerts.json"))),
         "story": {},
-        "diagnosis": "",
     }
     story_path = os.path.join(out_dir, "story.json")
     if os.path.exists(story_path):
         run["story"] = json.load(open(story_path))
-    diag_path = os.path.join(out_dir, "diagnosis.md")
-    if os.path.exists(diag_path):
-        run["diagnosis"] = open(diag_path, encoding="utf-8").read().strip()
     return run
 
 
@@ -54,47 +51,82 @@ def sheet_rows(run: dict, run_at: str) -> dict:
     return {"daily_metrics": daily, "alerts": alerts}
 
 
+def label(source: str) -> str:
+    return source.replace("_", " ").capitalize()
+
+
+def next_step(diagnosis: str) -> str:
+    """The fix and the place to make it, chosen from the engine's diagnosis."""
+    if diagnosis.startswith("rep lag"):
+        return "Notify the owner the moment a lead arrives. _HubSpot → Automation → Workflows → send notification_"
+    fix = "Assign an owner as each lead arrives, not in batches. _HubSpot → Automation → Workflows → rotate to owner_"
+    if diagnosis.startswith("mixed"):
+        fix += " Then add an owner alert."
+    return fix
+
+
 def slack_payload(run: dict, run_url: str) -> dict:
+    """A short message for a sales leader: what is working, what is not, what to do and where.
+
+    Built only from the engine's numbers, so every count can be traced to the report.
+    """
     s, story = run["summary"], run["story"]
-    day = f"Story day {story['story_day']} · " if story.get("story_day") else ""
-    o = s["overall"]
-    high = [a for a in run["alerts"] if a["severity"] == "high"]
-    medium = [a for a in run["alerts"] if a["severity"] == "medium"]
-    icon = ":rotating_light:" if high else (":warning:" if medium else ":white_check_mark:")
-    head = (f"{icon} *Speed-to-lead audit* · {day}{s['leads_analysed']} leads · "
-            f"p90 {o['business_minutes']['p90']} business min · {o['breach_rate']}% past SLA")
-    lines = [f"• *{a['severity'].upper()}* {a['message']}" for a in run["alerts"] if a["type"] != "data_quality"][:4]
-    blocks = [{"type": "section", "text": {"type": "mrkdwn", "text": head}}]
-    if lines:
-        blocks.append({"type": "section", "text": {"type": "mrkdwn", "text": "\n".join(lines)}})
-    if run["diagnosis"] and not run["diagnosis"].startswith("_Diagnosis skipped"):
-        blocks.append({"type": "section", "text": {"type": "mrkdwn", "text": "*Agent diagnosis*\n" + slackify(run["diagnosis"])[:2800]}})
-    ctx = "Synthetic data · GTM Skills Lab"
+    sources = s["by_source"]
+    waiting = s.get("untouched_overdue", [])
+    late = sum(g["breaches"] for g in sources.values())
+    total = s["leads_analysed"]
+    missed = [a for a in run["alerts"] if a["type"] == "source_sla_breach"]
+    slow = [a for a in run["alerts"] if a["type"] == "slow_owner"]
+    attention = bool(missed or slow or waiting)
+
+    day = f" · Story day {story['story_day']}" if story.get("story_day") else ""
+    status = ":red_circle: Needs attention" if attention else ":large_green_circle: On track"
+    head = f"{status} · Speed-to-lead{day}"
+    score = (f"*{total} leads:* {total - late - len(waiting)} on time or still within target · "
+             f"{late} answered late · {len(waiting)} overdue with no reply")
+    sections = [score]
+
+    bad = {a["group"] for a in missed}
+    hits = [f"{label(name)} {100 - g['breach_rate']:.0f}%" for name, g in sorted(sources.items())
+            if name not in bad and g["breach_rate"] is not None and g["breach_rate"] < 20]
+    if hits:
+        sections.append(":white_check_mark: *Hits* (on time)\n" + " · ".join(hits))
+
+    issues, actions = [], []
+    if waiting:
+        owners = Counter(x["owner"] for x in waiting)
+        issues.append(f"• {len(waiting)} leads are past target and nobody has replied")
+        ids = ", ".join(x["lead_id"] for x in waiting[:10]) + (" …" if len(waiting) > 10 else "")
+        actions.append("*Reply to the overdue leads today* (" +
+                       ", ".join(f"{o} {n}" for o, n in owners.most_common()) +
+                       f"). _HubSpot → CRM → Contacts, filter STL lead ID_: {ids}")
+    for a in missed:
+        g = sources[a["group"]]
+        route, rep = g["routing_lag"]["p90"], g["rep_lag"]["p90"]
+        where = ""
+        if route is not None and rep is not None:
+            where = f" Slowest 10% wait {route:.0f} min for an owner, {rep:.0f} min for the rep."
+        issues.append(f"• *{label(a['group'])}:* {a['leads_affected']} of {g['leads']} missed the "
+                      f"{g['sla_minutes']:.0f}-minute target.{where}")
+        actions.append(f"*{label(a['group'])}:* {next_step(g['diagnosis'])}")
+    for a in slow:
+        issues.append(f"• {a['group']}'s queue is more than twice as slow as the team's")
+        actions.append(f"*Rebalance {a['group']}'s queue.* _HubSpot → Automation → Workflows → rotation_")
+    if issues:
+        sections.append(":warning: *Needs attention*\n" + "\n".join(issues))
+        sections.append(":arrow_forward: *Do next*\n" +
+                        "\n".join(f"{i}. {t}" for i, t in enumerate(actions, 1)))
+
+    blocks = [{"type": "header", "text": {"type": "plain_text", "text": head}}]
+    blocks += [{"type": "section", "text": {"type": "mrkdwn", "text": t[:2900]}} for t in sections]
+    ctx = "Synthetic data · GTM Skills Lab · times are business minutes"
+    dq = sum(v["count"] for v in s.get("data_quality", {}).values())
+    if dq:
+        ctx += f" · {dq} rows had data problems"
     if run_url:
-        ctx += f" · <{run_url}|Run log>"
+        ctx += f" · <{run_url}|Full report>"
     blocks.append({"type": "context", "elements": [{"type": "mrkdwn", "text": ctx}]})
     return {"text": head, "blocks": blocks}
-
-
-def slackify(md: str) -> str:
-    """Light Markdown to Slack mrkdwn: **bold** -> *bold*, drop table rules and headings marks."""
-    out, header_skipped = [], False
-    for line in md.splitlines():
-        stripped = line.strip()
-        if stripped and set(stripped) <= set("|-: "):
-            continue  # table rule
-        if stripped.startswith("|") and stripped.endswith("|"):
-            cells = [c.strip() for c in stripped.strip("|").split("|")]
-            if not header_skipped:
-                header_skipped = True  # first table row is the header
-                continue
-            out.append("• " + " → ".join(c.replace("**", "*") for c in cells if c))
-            continue
-        line = line.replace("**", "*")
-        if line.startswith("#"):
-            line = "*" + line.lstrip("#").strip() + "*"
-        out.append(line)
-    return "\n".join(out)
 
 
 def post(url: str, payload: dict) -> str:

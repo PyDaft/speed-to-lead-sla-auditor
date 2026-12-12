@@ -143,7 +143,6 @@ class Publish(unittest.TestCase):
         json.dump({k: v for k, v in s.items() if k != "alerts"}, open(os.path.join(self.tmp, "summary.json"), "w"))
         json.dump(s["alerts"], open(os.path.join(self.tmp, "alerts.json"), "w"))
         json.dump({"story_day": 3, "as_of": as_of}, open(os.path.join(self.tmp, "story.json"), "w"))
-        open(os.path.join(self.tmp, "diagnosis.md"), "w").write("**Routing lag** on webinar.\n\n| a | b |\n|---|---|\n| 1 | 2 |")
 
     def test_sheet_rows_shape(self):
         rows = self.publish.sheet_rows(self.publish.load(self.tmp), "2026-12-03T00:00:00+00:00")
@@ -154,9 +153,21 @@ class Publish(unittest.TestCase):
         self.assertTrue(any(r[4] == "source_sla_breach" and r[5] == "webinar" for r in rows["alerts"]))
 
     def test_slack_message(self):
-        msg = self.publish.slack_payload(self.publish.load(self.tmp), "https://example.com/run")
-        text = json.dumps(msg)
+        run = self.publish.load(self.tmp)
+        msg = self.publish.slack_payload(run, "https://example.com/run")
+        text = json.dumps(msg, ensure_ascii=False)
+        self.assertIn("Needs attention", msg["text"])
         self.assertIn("Story day 3", msg["text"])
-        self.assertIn("webinar", text)
-        self.assertIn("*Routing lag*", text)
-        self.assertNotIn("|---|", text)
+        for part in ("*Hits*", "*Do next*", "Webinar", "HubSpot"):
+            self.assertIn(part, text)
+        s = run["summary"]
+        late = sum(g["breaches"] for g in s["by_source"].values())
+        waiting = len(s["untouched_overdue"])
+        self.assertIn(f"{late} answered late · {waiting} overdue with no reply", text)
+
+    def test_slack_message_on_a_good_day(self):
+        run = self.publish.load(self.tmp)
+        run["alerts"], run["summary"]["untouched_overdue"] = [], []
+        msg = self.publish.slack_payload(run, "")
+        self.assertIn("On track", msg["text"])
+        self.assertNotIn("Do next", json.dumps(msg))
