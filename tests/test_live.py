@@ -194,7 +194,7 @@ class Publish(unittest.TestCase):
     def test_slack_message_links_the_dashboard(self):
         run = self.publish.load(self.tmp)
         text = json.dumps(self.publish.slack_payload(run, ""), ensure_ascii=False)
-        self.assertIn(self.publish.DASHBOARD_URL, text)
+        self.assertIn(self.publish.DASHBOARD_URL + "|Click to open the full dashboard", text)
         rate = run["summary"]["by_source"]["webinar"]["breach_rate"]
         self.assertIn(f"webinar {rate:.0f}%", text)
 

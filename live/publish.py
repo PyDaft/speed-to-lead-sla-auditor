@@ -77,7 +77,7 @@ def dashboard_section(sources: dict) -> str:
     ranked = sorted(((g["breach_rate"], name) for name, g in sources.items()
                      if g["breach_rate"] is not None), reverse=True)
     latest = ", ".join(f"{label(name).lower()} {rate:.0f}%" for rate, name in ranked)
-    lines = [f":bar_chart: *<{DASHBOARD_URL}|Dashboard>*",
+    lines = [f":point_right: *<{DASHBOARD_URL}|Click to open the full dashboard>* — trends by day and source",
              "• *Where the wait was (replay):* on 9 Dec, webinar leads waited 215 min for an owner and 15 for the rep.",
              "• *Missed target (replay):* webinar 94% on 9 Dec, 0% from 11 Dec."]
     if latest:
@@ -151,7 +151,7 @@ def slack_payload(run: dict, run_url: str) -> dict:
     if dq:
         ctx += f" · {dq} rows had data problems"
     if run_url:
-        ctx += f" · <{run_url}|Full report>"
+        ctx += f" · <{run_url}|Technical run log>"
     blocks.append({"type": "context", "elements": [{"type": "mrkdwn", "text": ctx}]})
     return {"text": head, "blocks": blocks}
 
