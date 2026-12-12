@@ -61,6 +61,32 @@ class Story(unittest.TestCase):
         alerts = week_day(1)["alerts"]
         self.assertNotIn(("source_sla_breach", "webinar"), {(x["type"], x.get("group")) for x in alerts})
 
+    def test_each_day_alerts_only_its_planted_source(self):
+        planted = {1: set(), 2: {"demo_request"}, 3: {"webinar"}, 4: {"webinar"},
+                   5: set(), 6: {"contact_sales"}, 7: {"demo_request", "free_trial"}}
+        for day, expected in planted.items():
+            got = {x["group"] for x in week_day(day)["alerts"] if x["type"] == "source_sla_breach"}
+            self.assertEqual(got, expected, f"day {day}")
+
+    def test_demo_requests_wait_for_the_rep(self):
+        g = week_day(2)["by_source"]["demo_request"]
+        self.assertTrue(g["diagnosis"].startswith("rep lag"))
+        self.assertLess(g["routing_lag"]["p90"], g["sla_minutes"])
+
+    def test_contact_sales_forms_go_unanswered(self):
+        g = week_day(6)["by_source"]["contact_sales"]
+        self.assertGreaterEqual(g["untouched_overdue"], 4)
+
+    def test_one_rep_queue_falls_behind(self):
+        for day in range(1, 8):
+            slow = [x["group"] for x in week_day(day)["alerts"] if x["type"] == "slow_owner"]
+            self.assertEqual(slow, [simulate.SLOW_REP] if day == 7 else [], f"day {day}")
+
+    def test_webinar_figures_are_unchanged(self):
+        for day, expected in ((3, (214.8, 15.1, 94.1)), (4, (172.4, 49.3, 62.5))):
+            w = week_day(day)["by_source"]["webinar"]
+            self.assertEqual((w["routing_lag"]["p90"], w["rep_lag"]["p90"], w["breach_rate"]), expected)
+
     def test_snapshot_hides_the_future(self):
         rows, as_of = simulate.snapshot(simulate.build_week(), 2)
         self.assertTrue(all(r["created_at"] <= as_of for r in rows))
@@ -171,6 +197,15 @@ class Publish(unittest.TestCase):
         self.assertIn(self.publish.DASHBOARD_URL, text)
         rate = run["summary"]["by_source"]["webinar"]["breach_rate"]
         self.assertIn(f"webinar {rate:.0f}%", text)
+
+    def test_slack_message_when_nobody_replied(self):
+        run = self.publish.load(self.tmp)
+        rows, as_of = simulate.snapshot(simulate.build_week(), 6)
+        run["summary"] = a.audit(rows, dict(CFG, as_of=as_of), created_since=as_of[:10] + "T00:00:00+05:30")
+        run["alerts"] = run["summary"]["alerts"]
+        text = json.dumps(self.publish.slack_payload(run, ""), ensure_ascii=False)
+        self.assertIn("*Contact sales:* Nobody is replying", text)
+        self.assertNotIn("rotate to owner", text)
 
     def test_slack_message_on_a_good_day(self):
         run = self.publish.load(self.tmp)

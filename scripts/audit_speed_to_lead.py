@@ -363,6 +363,10 @@ def build_summary(leads, issues, cfg, as_of, rows_read) -> dict:
     overall = group_stats(leads, lambda _: "all")["all"] if leads else {}
     by_source = group_stats(leads, lambda x: x.source)
     by_owner = group_stats(leads, lambda x: x.owner)
+    for name, g in by_owner.items():
+        # the owner's own leads are left out, so a large slow queue cannot raise the bar it is judged against
+        rest = [x.rep_lag for x in touched if x.owner != name and x.rep_lag is not None]
+        g["rest_of_team_rep_p90"] = rnd(percentile(rest, 90))
     by_segment = group_stats(leads, lambda x: x.segment)
 
     slowest = sorted(touched, key=lambda x: x.biz_wait, reverse=True)[:10]
@@ -437,19 +441,19 @@ def build_alerts(s: dict) -> list[dict]:
                     ),
                 }
             )
-    overall_p90 = s["overall"].get("rep_lag", {}).get("p90") if s["overall"] else None
     for name, g in s["by_owner"].items():
-        p90 = g["rep_lag"]["p90"]
-        if overall_p90 and p90 and g["touched"] >= 10 and p90 > 2 * overall_p90:
+        p90, rest_p90 = g["rep_lag"]["p90"], g["rest_of_team_rep_p90"]
+        affected = g["breaches"] + g["untouched_overdue"]
+        if rest_p90 and p90 and g["touched"] >= 10 and affected >= 3 and p90 > 2 * rest_p90:
             alerts.append(
                 {
                     "severity": "medium",
                     "type": "slow_owner",
                     "group": name,
-                    "leads_affected": g["breaches"] + g["untouched_overdue"],
+                    "leads_affected": affected,
                     "message": (
                         f"Owner '{name}': rep-lag p90 is {p90} business min, more than twice "
-                        f"the team p90 of {overall_p90}."
+                        f"the rest of the team's p90 of {rest_p90}."
                     ),
                 }
             )

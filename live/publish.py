@@ -128,9 +128,14 @@ def slack_payload(run: dict, run_url: str) -> dict:
             where = f" Slowest 10% wait {route:.0f} min for an owner, {rep:.0f} min for the rep."
         issues.append(f"• *{label(a['group'])}:* {a['leads_affected']} of {g['leads']} missed the "
                       f"{g['sla_minutes']:.0f}-minute target.{where}")
-        actions.append(f"*{label(a['group'])}:* {next_step(g['diagnosis'])}")
+        if g["untouched_overdue"] > g["breaches"]:  # silence, not slowness: routing advice would be wrong
+            step = ("Nobody is replying. Create a follow-up task when the form is submitted. "
+                    "_HubSpot → Automation → Workflows → create task_")
+        else:
+            step = next_step(g["diagnosis"])
+        actions.append(f"*{label(a['group'])}:* {step}")
     for a in slow:
-        issues.append(f"• {a['group']}'s queue is more than twice as slow as the team's")
+        issues.append(f"• {a['group']}'s queue is more than twice as slow as the rest of the team's")
         actions.append(f"*Rebalance {a['group']}'s queue.* _HubSpot → Automation → Workflows → rotation_")
     if issues:
         sections.append(":warning: *Needs attention*\n" + "\n".join(issues))

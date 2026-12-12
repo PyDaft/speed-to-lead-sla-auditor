@@ -3,11 +3,14 @@
 
 The story (all data synthetic, seeded, repeatable):
 
-    Day 1-2  normal week: every source routed in seconds, reps touch within SLA
+    Day 1    normal day: every source routed in seconds, reps touch within SLA
+    Day 2    demo requests get an owner at once, but reps reply hours later (rep lag)
     Day 3    a webinar runs; attendees arrive through a batch import every 4 hours
     Day 3-4  webinar leads wait hours before anyone owns them (routing lag)
     Day 5    routing switched to real time
-    Day 5-7  webinar wait drops back under its 240-minute SLA
+    Day 5-7  webinar wait drops back under its 60-minute SLA
+    Day 6    contact sales forms get no reply
+    Day 7    one rep takes on extra leads and their queue falls behind
 
 Business days only: day 1 is a Monday. Each run publishes the state of the
 CRM as it would look at the end of the chosen day: leads created by then,
@@ -72,6 +75,37 @@ def next_open(dt: datetime, days: list[date]) -> datetime:
         dt = (dt + timedelta(days=1)).replace(hour=9, minute=30, second=0)
 
 
+SLOW_REP = "Vikram"
+
+
+def plant_problems(leads: list[dict], days: list[date], seed: int) -> None:
+    """Three more problems, on leads that already exist.
+
+    Uses its own random stream, so the webinar numbers stay the same.
+    """
+    rng = random.Random(seed + 1)
+
+    def on(day_no, source=None):
+        return [x for x in leads if x["story_day"] == day_no and x["source"] != "webinar"
+                and (source is None or x["source"] == source)]
+
+    def reply_after(lead, low, high):
+        routed = datetime.fromisoformat(lead["routed_at"])
+        lead["first_touch_at"] = next_open(routed + timedelta(minutes=rng.randint(low, high)), days).isoformat()
+
+    for lead in on(2, "demo_request"):
+        reply_after(lead, 60, 180)
+
+    forms = sorted(on(6, "contact_sales"), key=lambda x: x["created_at"])
+    for lead in forms[:5]:  # the earliest, so they are well past target by 19:00
+        lead["first_touch_at"] = ""
+
+    queue = sorted((x for x in on(7) if x["source"] != "content_download"), key=lambda x: x["created_at"])[:12]
+    for lead in queue:
+        lead["owner"] = SLOW_REP
+        reply_after(lead, 240, 420)
+
+
 def build_week(seed: int = 2026, start: date = date(2026, 12, 7), fix_day: int = 5) -> list[dict]:
     rng = random.Random(seed)
     days = story_days(start)
@@ -125,6 +159,7 @@ def build_week(seed: int = 2026, start: date = date(2026, 12, 7), fix_day: int =
             else:
                 routed = next_open(created, days) + timedelta(seconds=rng.randint(5, 120))
             add("webinar", created, routed, day_no)
+    plant_problems(leads, days, seed)
     return leads
 
 

@@ -106,6 +106,15 @@ class Audit(unittest.TestCase):
         s = a.audit(rows, CFG)
         self.assertTrue(s["by_source"]["webinar"]["diagnosis"].startswith("routing lag dominates"))
 
+    def test_slow_owner_is_compared_with_the_rest_of_the_team(self):
+        # half the leads belong to the slow rep, so a team figure that includes them would hide the problem
+        rows = [row(f"S{i}", "2026-11-02 09:00:00", "2026-11-02 14:00:00", "2026-11-02 09:00:00", owner="Sam")
+                for i in range(10)]
+        rows += [row(f"F{i}", "2026-11-02 09:00:00", "2026-11-02 09:20:00", "2026-11-02 09:00:00", owner="Fay")
+                 for i in range(10)]
+        s = a.audit(rows, CFG)
+        self.assertEqual([al["group"] for al in s["alerts"] if al["type"] == "slow_owner"], ["Sam"])
+
     def test_hash_owners(self):
         rows = [row("A", "2026-11-02 10:00:00", "2026-11-02 10:10:00", owner="Priya Sharma")]
         s = a.audit(rows, CFG, hash_owners=True)

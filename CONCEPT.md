@@ -25,7 +25,7 @@ From my perspective, that split is the main idea behind this repo. Numbers that 
 The synthetic sample (400 leads over November 2026, Mumbai business hours) carries two problems on purpose, and the audit finds both:
 
 - **Webinar leads** wait a p90 of about 406 business minutes against a 240-minute SLA. The split shows routing lag of about 364 minutes and rep lag of about 97, so the fix is the batch import, not the reps.
-- **One owner** has a rep-lag p90 more than twice the team's. That is a coverage or load question for the manager.
+- **One owner** has a rep-lag p90 more than twice that of the rest of the team. That is a coverage or load question for the manager.
 
 It also flags 14 leads nobody touched and a handful of rows with bad timestamps, which is what real exports look like.
 
